@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5년 다이어리</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="5년 다이어리">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2f3fa8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf9,#11132a);--paper:light-dark(#ffffff,#181b38);--ink:light-dark(#1b1f3a,#e9eaf6);
+--soft:light-dark(#5d6286,#a3a7c9);--rule:light-dark(#dfe3f3,#2b2f57);--cloth:light-dark(#2f3fa8,#232c78);
+--clothInk:#f4f5ff;--ribbon:#f2b705;--edge:light-dark(#e6e8f2,#262a4f);--warn:light-dark(#fff4cc,#3a3214)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px,env(safe-area-inset-left))}
+header.band{padding-top:max(clamp(24px,4vw,52px),calc(env(safe-area-inset-top) + 12px))}
+.wrap{max-width:1000px;margin:0 auto}
+[hidden]{display:none!important}
+header{background:var(--cloth);color:var(--clothInk);background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1px);background-size:5px 5px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px}
+.kicker{font-size:15px;opacity:.8;margin:0 0 4px}
+h1{font:700 clamp(38px,7vw,56px)/1.05 "Gowun Batang",serif;margin:0;text-wrap:balance}
+.nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.datein{font:inherit;font-size:16px;min-height:44px;border-radius:10px;cursor:pointer}
+.nav button,.datein,.chips button{background:rgba(255,255,255,.12);color:var(--clothInk);border:1px solid rgba(255,255,255,.28);padding:0 14px}
+.nav button:hover,.chips button:hover{background:rgba(255,255,255,.22)}
+.datein{color-scheme:dark;cursor:text}
+.today,.chips button[aria-current=true]{background:var(--ribbon)!important;color:#1b1f3a!important;border-color:var(--ribbon)!important;font-weight:700}
+button:focus-visible,.datein:focus-visible,textarea:focus-visible,input:focus-visible,label.ghost:focus-within{outline:3px solid var(--ribbon);outline-offset:2px}
+.dots{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.dot{display:flex;align-items:center;gap:6px;font-size:14px;opacity:.9}
+.dot i{width:12px;height:12px;border-radius:50%;border:2px solid var(--clothInk);display:inline-block}
+.dot.on i{background:var(--ribbon);border-color:var(--ribbon)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.nudge{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:var(--warn);border:1px solid var(--ribbon);font-size:15px}
+.nudge button{min-height:36px;padding:0 14px;border-radius:8px;border:0;background:var(--ribbon);color:#1b1f3a;font-weight:700}
+main .wrap{display:grid;gap:18px}
+.yr{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:18px 20px 14px;box-shadow:0 1px 0 var(--edge),0 10px 24px -18px rgba(20,24,70,.35)}
+.yr.cur::before{content:"";position:absolute;left:-1px;top:-1px;width:14px;height:46px;background:var(--ribbon);border-radius:14px 0 0 0;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.yl b{display:block;font:700 34px/1.05 "Gowun Batang",serif}
+.yl span{display:block;color:var(--soft);font-size:15px;margin-top:4px}
+.yl .st{font-size:13px;margin-top:10px;min-height:1.4em}
+.link{background:none;border:0;padding:0;min-height:32px;color:var(--cloth);font-size:14px;text-decoration:underline;text-underline-offset:3px;text-align:left}
+@media(prefers-color-scheme:dark){.link{color:#b9c0ff}}
+textarea{width:100%;resize:none;border:0;background:transparent;color:var(--ink);font:17px/34px "Gowun Dodum",system-ui,sans-serif;padding:0 2px;min-height:136px;overflow:hidden;
+background-image:linear-gradient(transparent 33px,var(--rule) 33px);background-size:100% 34px;background-attachment:local;border-radius:4px}
+textarea::placeholder{color:var(--soft);opacity:.7}
+.none{color:var(--soft);font-size:15px;align-self:center;padding:20px 0;line-height:1.6}
+.month{background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:6px 20px 8px}
+.month h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0 10px;margin:0;border-bottom:2px solid var(--ink)}
+.month h2 small{font:15px "Gowun Dodum",sans-serif;color:var(--soft)}
+.ent{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.ent:last-child{border-bottom:0}
+.ent .d b{display:block;font:700 22px/1.1 "Gowun Batang",serif}
+.ent .d span{color:var(--soft);font-size:14px}
+.ent p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{background:var(--paper);border:1px dashed var(--edge);border-radius:14px;padding:40px 20px;text-align:center;color:var(--soft)}
+.tools{border-top:1px solid var(--edge);margin-top:8px;padding-bottom:max(clamp(24px,4vw,52px),calc(env(safe-area-inset-bottom) + 24px))}
+.tools .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:28px}
+h2{font:700 22px/1.2 "Gowun Batang",serif;margin:0 0 12px}
+.search{width:100%;font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--edge);background:var(--paper);color:var(--ink)}
+.res{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.res button{width:100%;text-align:left;background:var(--paper);color:var(--ink);border:1px solid var(--edge);padding:10px 14px;line-height:1.5}
+.res small{display:block;color:var(--soft);font-size:13px}
+.res mark{background:var(--ribbon);color:#1b1f3a;border-radius:3px;padding:0 2px}
+.muted{color:var(--soft);font-size:15px;margin:8px 0 0}
+.ybtns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 28px}
+.ghost{display:flex;align-items:center;justify-content:center;font-size:16px;min-height:44px;border-radius:10px;cursor:pointer;background:var(--paper);color:var(--ink);border:1px solid var(--edge);padding:0 16px;text-align:center}
+.ghost.main{background:var(--cloth);color:var(--clothInk);border-color:var(--cloth);font-weight:700}
+.ybtns .ghost{flex:1 1 84px}
+.col{display:grid;gap:8px}
+.stat{font:700 30px/1.1 "Gowun Batang",serif;margin:0}
+.store{font-size:14px;color:var(--soft);margin-top:14px;line-height:1.6}
+.msg{font-size:14px;margin:4px 0 0;min-height:1.4em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:640px){.yr{grid-template-columns:minmax(0,1fr);gap:6px;padding:16px}.yl{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}.yl b{font-size:26px}.yl span{margin:0}.yl .st{margin:0 0 0 auto}
+.ent{grid-template-columns:minmax(0,1fr);gap:4px}.ent .d b{display:inline;margin-right:8px}.month{padding:4px 16px 6px}
+.tools .wrap{grid-template-columns:minmax(0,1fr)}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <p class="kicker" id="kicker">5년 다이어리</p>
+        <h1 id="title"></h1>
+      </div>
+      <div class="nav" id="dayNav">
+        <button id="prev" aria-label="전날">‹ 전날</button>
+        <button id="tbtn" class="today">오늘</button>
+        <button id="next" aria-label="다음날">다음날 ›</button>
+        <input type="date" id="pick" class="datein" aria-label="날짜 선택">
+      </div>
+      <div class="nav" id="yearNav" hidden>
+        <button id="back">‹ 날짜별 보기로</button>
+        <button id="yExport" class="today">이 해 내보내기</button>
+      </div>
+    </div>
+    <div class="dots" id="dots" aria-label="이 날 기록한 해"></div>
+    <div class="chips" id="chips" hidden></div>
+  </div>
+</header>
+
+<main class="band"><div class="wrap">
+  <div class="nudge" id="nudge" hidden><span id="nudgeText"></span><button id="nudgeBtn">지금 백업</button></div>
+  <div class="wrap" id="years" style="display:grid;gap:18px;width:100%"></div>
+</div></main>
+
+<section class="band tools">
+  <div class="wrap">
+    <div>
+      <h2>연도별 모아보기</h2>
+      <div class="ybtns" id="ybtns"></div>
+      <h2>지난 기록 찾기</h2>
+      <input type="search" id="q" class="search" placeholder="단어로 검색 (예: 여행, 생일)" autocomplete="off">
+      <ul class="res" id="res"></ul>
+      <p class="muted" id="resNote"></p>
+    </div>
+    <div>
+      <h2>나의 기록</h2>
+      <p class="stat" id="count">0일</p>
+      <p class="muted" id="countNote">올해 쓴 날</p>
+      <h2 style="margin-top:26px">백업 · 내보내기</h2>
+      <div class="col">
+        <button class="ghost main" id="exJson">백업 파일 만들기 (.json)</button>
+        <label class="ghost">백업 파일로 복원하기<input type="file" id="imp" accept=".json,application/json" class="sr"></label>
+        <button class="ghost" id="exTxt">전체 일기 읽기용 파일 (.txt)</button>
+        <button class="ghost" id="copy">전체 일기 복사</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+      <p class="store" id="store"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+const WD=['일','월','화','수','목','금','토'];
+const REL=['올해','작년','재작년','3년 전','4년 전'];
+const KEY='fyd-months',BKEY='fyd-lastBackup';
+const now=new Date();
+const TY=now.getFullYear();
+const todayKey=k(TY,now.getMonth()+1,now.getDate());
+let M=now.getMonth()+1,D=now.getDate();
+let view='day',VY=TY;
+let months={};
+const $=id=>document.getElementById(id);
+function p2(n){return String(n).padStart(2,'0')}
+function k(y,m,d){return y+'-'+p2(m)+'-'+p2(d)}
+function valid(y,m,d){const x=new Date(y,m-1,d);return x.getMonth()===m-1}
+function entry(y,m,d){const mo=months[y+'-'+p2(m)];const e=mo&&mo[p2(d)];return e&&e.t?e.t:''}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function wd(y,m,d){return WD[new Date(y,m-1,d).getDay()]+'요일'}
+function put(key,t){const [y,m,d]=key.split('-');(months[y+'-'+m]=months[y+'-'+m]||{})[d]={t,u:Date.now()}}
+function msg(t){$('msg').textContent=t}
+
+/* ---------- storage: this device only ---------- */
+function load(){try{months=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){months={}}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(months));return true}catch(e){return false}}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+
+function lastBackup(){const v=+localStorage.getItem(BKEY);return v||0}
+function backupInfo(){
+  const lb=lastBackup(),n=all().length;
+  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  let s='일기는 이 기기 안에만 저장돼요. 서버로 보내지 않아요.';
+  if(!standalone)s+=' 홈 화면에 추가해서 쓰면 사파리가 데이터를 지우지 않아요.';
+  s+=' 마지막 백업: '+(lb?new Date(lb).toLocaleDateString('ko-KR')+' ('+daysAgo(lb)+')':'아직 없음')+'.';
+  $('store').textContent=s;
+  const stale=n>0&&(!lb||Date.now()-lb>7*864e5);
+  $('nudge').hidden=!stale;
+  if(stale)$('nudgeText').textContent=lb?'마지막 백업이 '+daysAgo(lb)+'이에요. 파일 앱(iCloud Drive)에 백업해 두세요.':'아직 백업이 없어요. 파일 앱(iCloud Drive)에 백업해 두세요.';
+}
+function daysAgo(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?'오늘':d+'일 전'}
+
+function schedule(key,text){
+  put(key,text);
+  status(key,persist()?'저장됨':'저장 실패 — 기기 저장 공간을 확인해 주세요');
+  stats();
+}
+function status(key,t){const el=document.querySelector('[data-st="'+key+'"]');if(el)el.textContent=t}
+
+/* ---------- data helpers ---------- */
+function all(){
+  const out=[];
+  for(const mk in months)for(const d in months[mk]){const t=months[mk][d].t;if(t&&t.trim())out.push({key:mk+'-'+d,t})}
+  return out.sort((a,b)=>a.key.localeCompare(b.key));
+}
+function yearsList(){
+  const s=new Set([0,1,2,3,4].map(i=>TY-i));
+  all().forEach(e=>s.add(+e.key.slice(0,4)));
+  return [...s].sort((a,b)=>b-a);
+}
+function countYear(y){return all().filter(e=>e.key.startsWith(y+'-')).length}
+
+/* ---------- render ---------- */
+function grow(t){t.style.height='auto';t.style.height=Math.max(136,t.scrollHeight)+'px'}
+function render(){
+  $('dayNav').hidden=view!=='day';$('yearNav').hidden=view!=='year';
+  $('dots').hidden=view!=='day';$('chips').hidden=view!=='year';
+  $('ybtns').innerHTML=yearsList().map(y=>'<button class="ghost" data-year="'+y+'">'+y+'년</button>').join('');
+  if(view==='year')renderYear();else renderDay();
+  stats();search();backupInfo();
+}
+function renderDay(){
+  const base=new Date(TY,M-1,D);
+  $('title').textContent=M+'월 '+D+'일';
+  const isToday=k(TY,M,D)===todayKey;
+  $('kicker').textContent=isToday?'오늘의 5년 다이어리':'5년 다이어리 · '+(base>now?'아직 오지 않은 날':'지난 날');
+  $('pick').value=k(TY,M,D);
+  const ys=[0,1,2,3,4].map(i=>TY-i);
+  $('dots').innerHTML=ys.map(y=>{const on=valid(y,M,D)&&entry(y,M,D);return '<span class="dot'+(on?' on':'')+'"><i></i>'+y+'</span>'}).join('');
+  const box=$('years');
+  box.innerHTML=ys.map((y,i)=>{
+    const ok=valid(y,M,D),key=k(y,M,D);
+    const future=ok&&new Date(y,M-1,D)>now;
+    let body;
+    if(!ok)body='<p class="none">'+y+'년에는 2월 29일이 없어요.</p>';
+    else if(future)body='<p class="none">아직 오지 않은 날이에요. 그날이 오면 여기에 적어 주세요.</p>';
+    else body='<textarea data-key="'+key+'" aria-label="'+y+'년 '+M+'월 '+D+'일 일기" placeholder="'+(i===0?'오늘 하루는 어땠나요?':'이 날의 기억을 적어 보세요')+'">'+esc(entry(y,M,D))+'</textarea>';
+    return '<article class="yr'+(i===0?' cur':'')+'"><div class="yl"><b>'+y+'</b><span>'+REL[i]+(ok?' · '+wd(y,M,D):'')+'</span><button class="link" data-year="'+y+'">'+y+'년 모아보기</button><span class="st" data-st="'+key+'"></span></div>'+body+'</article>';
+  }).join('');
+  box.querySelectorAll('textarea').forEach(t=>{grow(t);t.addEventListener('input',()=>{grow(t);schedule(t.dataset.key,t.value)})});
+}
+function renderYear(){
+  const y=VY;
+  $('title').textContent=y+'년';
+  const n=countYear(y);
+  $('kicker').textContent=(y===TY?'올해':TY-y===1?'작년':TY-y===2?'재작년':(TY-y)+'년 전')+' 모아보기 · '+n+'일의 기록';
+  $('chips').innerHTML=yearsList().map(v=>'<button data-year="'+v+'"'+(v===y?' aria-current="true"':'')+'>'+v+'</button>').join('');
+  const es=all().filter(e=>e.key.startsWith(y+'-'));
+  const box=$('years');
+  if(!es.length){box.innerHTML='<div class="empty">'+y+'년에는 아직 기록이 없어요.<br>날짜별 보기에서 그 해의 칸에 적으면 여기에 모여요.</div>';return}
+  const byM={};es.forEach(e=>{const m=+e.key.slice(5,7);(byM[m]=byM[m]||[]).push(e)});
+  box.innerHTML=Object.keys(byM).map(Number).sort((a,b)=>a-b).map(m=>
+    '<section class="month"><h2>'+m+'월<small>'+byM[m].length+'일 기록</small></h2>'+
+    byM[m].map(e=>{const d=+e.key.slice(8);return '<div class="ent"><div class="d"><b>'+d+'일</b><span>'+wd(y,m,d)+'</span><br><button class="link" data-go="'+esc(e.key)+'">이 날 펼치기</button></div><p>'+esc(e.t)+'</p></div>'}).join('')+
+    '</section>').join('');
+}
+function stats(){
+  $('count').textContent=countYear(TY)+'일';
+  const days=Math.floor((now-new Date(TY,0,1))/864e5)+1;
+  $('countNote').textContent='올해 '+days+'일 중 기록한 날';
+}
+function search(){
+  const q=$('q').value.trim();const res=$('res');
+  if(!q){res.innerHTML='';$('resNote').textContent='검색어를 입력하면 모든 해의 기록을 찾아봐요.';return}
+  const hits=all().reverse().filter(e=>e.t.toLowerCase().includes(q.toLowerCase()));
+  res.innerHTML=hits.slice(0,30).map(e=>{
+    const [y,m,d]=e.key.split('-');const i=e.t.toLowerCase().indexOf(q.toLowerCase());
+    const s=Math.max(0,i-24);const snip=(s?'…':'')+e.t.slice(s,i)+'\u0000'+e.t.slice(i,i+q.length)+'\u0001'+e.t.slice(i+q.length,i+q.length+50);
+    const html=esc(snip).replace('\u0000','<mark>').replace('\u0001','</mark>');
+    return '<li><button data-go="'+esc(e.key)+'"><small>'+y+'년 '+(+m)+'월 '+(+d)+'일</small>'+html+'</button></li>';
+  }).join('');
+  $('resNote').textContent=hits.length?(hits.length>30?'가장 최근 30개만 보여요 (전체 '+hits.length+'개)':hits.length+'개 찾았어요'):'찾는 기록이 없어요.';
+}
+
+/* ---------- files: you keep them ---------- */
+function asText(list,head){
+  return head+'\n\n'+list.map(e=>{const [y,m,d]=e.key.split('-').map(Number);return '■ '+y+'년 '+m+'월 '+d+'일 '+wd(y,m,d)+'\n'+e.t.trim()}).join('\n\n')+'\n';
+}
+function stamp(){const t=new Date();return k(t.getFullYear(),t.getMonth()+1,t.getDate())}
+// iPhone: opens the share sheet → "파일에 저장" → iCloud Drive or 나의 iPhone
+async function saveFile(filename,data,type,label){
+  const file=new File([data],filename,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});msg(label+' 파일을 넘겼어요. "파일에 저장"을 골랐다면 파일 앱에 있어요.');return true}
+    catch(e){if(e&&e.name==='AbortError'){msg('저장을 취소했어요.');return false}}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  msg(label+' 파일을 다운로드했어요. 파일 앱 → 다운로드 폴더에 있어요.');return true;
+}
+function exportYear(y){
+  const list=all().filter(e=>e.key.startsWith(y+'-'));
+  if(!list.length){msg(y+'년에는 내보낼 기록이 없어요.');return}
+  saveFile('5년다이어리-'+y+'년.txt',asText(list,'5년 다이어리 — '+y+'년 ('+list.length+'일)'),'text/plain','5년 다이어리 '+y+'년');
+}
+async function backup(){
+  const list=all();if(!list.length){msg('아직 백업할 기록이 없어요.');return}
+  const data=JSON.stringify({app:'five-year-diary',version:1,exported:stamp(),entries:list.map(e=>({date:e.key,text:e.t}))},null,2);
+  if(await saveFile('5년다이어리-백업-'+stamp()+'.json',data,'application/json','백업')){localStorage.setItem(BKEY,String(Date.now()));backupInfo()}
+}
+$('yExport').onclick=()=>exportYear(VY);
+$('exJson').onclick=backup;$('nudgeBtn').onclick=backup;
+$('exTxt').onclick=()=>{const list=all();if(!list.length){msg('아직 내보낼 기록이 없어요.');return}
+  saveFile('5년다이어리-전체-'+stamp()+'.txt',asText(list,'5년 다이어리 — 전체 기록 ('+list.length+'일)'),'text/plain','전체 일기')};
+$('imp').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let data;try{data=JSON.parse(await f.text())}catch(err){msg('백업 파일을 읽을 수 없어요.');return}
+  const list=Array.isArray(data&&data.entries)?data.entries:null;
+  if(!list){msg('5년 다이어리 백업 파일이 아니에요.');return}
+  let added=0,kept=0;
+  for(const it of list){
+    if(!it||typeof it.text!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(it.date)||!it.text.trim())continue;
+    const [y,m,d]=it.date.split('-').map(Number);if(!valid(y,m,d))continue;
+    if(entry(y,m,d).trim()){kept++;continue}
+    put(it.date,it.text);added++;
+  }
+  if(!added){msg('새로 채울 날이 없어요'+(kept?' (이미 쓴 '+kept+'일은 그대로 두었어요).':'.'));return}
+  if(!persist()){load();msg('기기 저장 공간이 부족해 복원하지 못했어요.');render();return}
+  msg(added+'일을 복원했어요.'+(kept?' 이미 쓴 '+kept+'일은 그대로 두었어요.':''));
+  render();
+};
+$('copy').onclick=async()=>{
+  const list=all();const b=$('copy');
+  try{await navigator.clipboard.writeText(list.length?asText(list,'5년 다이어리 — 전체 기록'):'(아직 기록이 없어요)');b.textContent='복사했어요'}catch(err){b.textContent='복사할 수 없었어요'}
+  setTimeout(()=>b.textContent='전체 일기 복사',2000);
+};
+
+/* ---------- navigation ---------- */
+function route(){
+  const h=location.hash.slice(1);const m=/^year-(\d{4})$/.exec(h);
+  if(m){view='year';VY=+m[1]}else view='day';
+  render();window.scrollTo(0,0);
+}
+function openYear(y){location.hash='year-'+y}
+function go(m,d){M=m;D=d;if(view!=='day'){location.hash='diary';return}render();window.scrollTo({top:0,behavior:'smooth'})}
+function shift(n){const x=new Date(TY,M-1,D+n);go(x.getMonth()+1,x.getDate())}
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
+$('tbtn').onclick=()=>go(now.getMonth()+1,now.getDate());
+$('back').onclick=()=>{location.hash='diary'};
+$('pick').onchange=e=>{const v=e.target.value;if(!v)return;const [,m,d]=v.split('-').map(Number);go(m,d)};
+$('q').oninput=search;
+document.addEventListener('click',e=>{
+  const y=e.target.closest('[data-year]');if(y){openYear(y.dataset.year);return}
+  const g=e.target.closest('[data-go]');if(g){const [,m,d]=g.dataset.go.split('-').map(Number);go(m,d)}
+});
+// another tab or a day change while the app sat in the background
+window.addEventListener('storage',e=>{if(e.key===KEY){load();if(!document.activeElement.matches('textarea'))render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const t=new Date();if(t.toDateString()!==now.toDateString())location.reload()}});
+window.addEventListener('hashchange',route);
+
+load();
+route();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
