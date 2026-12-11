@@ -83,6 +83,30 @@ h2{font:700 22px/1.2 "Gowun Batang",serif;margin:0 0 12px}
 .stat{font:700 30px/1.1 "Gowun Batang",serif;margin:0}
 .store{font-size:14px;color:var(--soft);margin-top:14px;line-height:1.6}
 .msg{font-size:14px;margin:4px 0 0;min-height:1.4em}
+.cal{background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:16px clamp(10px,3vw,24px) 18px}
+.cwd,.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cwd span{text-align:center;font-size:13px;color:var(--soft);padding-bottom:4px}
+.cgrid button{aspect-ratio:1;min-height:44px;padding:0;border-radius:10px;font-size:17px;border:1px solid var(--edge);background:var(--paper);color:var(--ink)}
+.cgrid button.has{background:var(--cloth);border-color:var(--cloth);color:var(--clothInk);font-weight:700}
+.cgrid button.miss{background:var(--warn);border:1px dashed var(--ribbon)}
+.cgrid button.fut{opacity:.35;cursor:default}
+.cgrid button.tday{box-shadow:0 0 0 3px var(--ribbon)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--edge)}
+.legend .has{background:var(--cloth);border-color:var(--cloth)}.legend .miss{background:var(--warn);border:1px dashed var(--ribbon)}
+.calgo{margin-top:12px;font-size:15px}
+.mbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 0 8px;background:var(--bg);box-shadow:0 8px 10px -10px rgba(20,24,70,.35)}
+.seg{display:flex;flex:none;border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;border:0;border-radius:0;padding:0 12px;font-size:15px;background:var(--paper);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--cloth);color:var(--clothInk);font-weight:700}
+.mjump{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+.mjump::-webkit-scrollbar{display:none}
+.mjump button{flex:none;min-height:40px;padding:0 12px;font-size:15px;border-radius:999px;border:1px solid var(--edge);background:var(--paper);color:var(--ink)}
+.mjump button[aria-current=true]{background:var(--ribbon);border-color:var(--ribbon);color:#1b1f3a;font-weight:700}
+.month{scroll-margin-top:calc(max(8px,env(safe-area-inset-top)) + 64px)}
+.yr{scroll-margin-top:calc(env(safe-area-inset-top) + 12px)}
+.yr.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%,30%{box-shadow:0 0 0 4px var(--ribbon)}100%{box-shadow:0 0 0 0 transparent}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:640px){.yr{grid-template-columns:minmax(0,1fr);gap:6px;padding:16px}.yl{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}.yl b{font-size:26px}.yl span{margin:0}.yl .st{margin:0 0 0 auto}
 .ent{grid-template-columns:minmax(0,1fr);gap:4px}.ent .d b{display:inline;margin-right:8px}.month{padding:4px 16px 6px}
@@ -102,6 +126,13 @@ h2{font:700 22px/1.2 "Gowun Batang",serif;margin:0 0 12px}
         <button id="tbtn" class="today">오늘</button>
         <button id="next" aria-label="다음날">다음날 ›</button>
         <input type="date" id="pick" class="datein" aria-label="날짜 선택">
+        <button id="calBtn">달력 · 빠진 날</button>
+      </div>
+      <div class="nav" id="calNav" hidden>
+        <button id="cBack">‹ 날짜별 보기로</button>
+        <button id="cPrev" aria-label="이전 달">‹ 이전 달</button>
+        <button id="cNow" class="today">이번 달</button>
+        <button id="cNext" aria-label="다음 달">다음 달 ›</button>
       </div>
       <div class="nav" id="yearNav" hidden>
         <button id="back">‹ 날짜별 보기로</button>
@@ -149,12 +180,12 @@ h2{font:700 22px/1.2 "Gowun Batang",serif;margin:0 0 12px}
 {
 const WD=['일','월','화','수','목','금','토'];
 const REL=['올해','작년','재작년','3년 전','4년 전'];
-const KEY='fyd-months',BKEY='fyd-lastBackup';
+const KEY='fyd-months',BKEY='fyd-lastBackup',OKEY='fyd-yearOrder';
 const now=new Date();
 const TY=now.getFullYear();
 const todayKey=k(TY,now.getMonth()+1,now.getDate());
 let M=now.getMonth()+1,D=now.getDate();
-let view='day',VY=TY;
+let view='day',VY=TY,CY=TY,CM=now.getMonth()+1,focusY=0;
 let months={};
 const $=id=>document.getElementById(id);
 function p2(n){return String(n).padStart(2,'0')}
@@ -208,10 +239,10 @@ function countYear(y){return all().filter(e=>e.key.startsWith(y+'-')).length}
 /* ---------- render ---------- */
 function grow(t){t.style.height='auto';t.style.height=Math.max(136,t.scrollHeight)+'px'}
 function render(){
-  $('dayNav').hidden=view!=='day';$('yearNav').hidden=view!=='year';
-  $('dots').hidden=view!=='day';$('chips').hidden=view!=='year';
+  $('dayNav').hidden=view!=='day';$('yearNav').hidden=view!=='year';$('calNav').hidden=view!=='cal';
+  $('dots').hidden=view!=='day';$('chips').hidden=view==='day';
   $('ybtns').innerHTML=yearsList().map(y=>'<button class="ghost" data-year="'+y+'">'+y+'년</button>').join('');
-  if(view==='year')renderYear();else renderDay();
+  if(view==='year')renderYear();else if(view==='cal')renderCal();else renderDay();
   stats();search();backupInfo();
 }
 function renderDay(){
@@ -240,15 +271,60 @@ function renderYear(){
   const n=countYear(y);
   $('kicker').textContent=(y===TY?'올해':TY-y===1?'작년':TY-y===2?'재작년':(TY-y)+'년 전')+' 모아보기 · '+n+'일의 기록';
   $('chips').innerHTML=yearsList().map(v=>'<button data-year="'+v+'"'+(v===y?' aria-current="true"':'')+'>'+v+'</button>').join('');
-  const es=all().filter(e=>e.key.startsWith(y+'-'));
+  const asc=localStorage.getItem(OKEY)!=='desc';
+  const es=all().filter(e=>e.key.startsWith(y+'-'));if(!asc)es.reverse();
   const box=$('years');
   if(!es.length){box.innerHTML='<div class="empty">'+y+'년에는 아직 기록이 없어요.<br>날짜별 보기에서 그 해의 칸에 적으면 여기에 모여요.</div>';return}
   const byM={};es.forEach(e=>{const m=+e.key.slice(5,7);(byM[m]=byM[m]||[]).push(e)});
-  box.innerHTML=Object.keys(byM).map(Number).sort((a,b)=>a-b).map(m=>
-    '<section class="month"><h2>'+m+'월<small>'+byM[m].length+'일 기록</small></h2>'+
+  const ms=Object.keys(byM).map(Number).sort((a,b)=>asc?a-b:b-a);
+  box.innerHTML='<div class="mbar"><div class="seg" role="group" aria-label="정렬"><button data-ord="asc" aria-pressed="'+asc+'">과거순</button><button data-ord="desc" aria-pressed="'+!asc+'">최신순</button></div>'+
+    '<div class="mjump" id="mjump" role="navigation" aria-label="월 건너뛰기">'+ms.map(m=>'<button data-mon="'+m+'">'+m+'월</button>').join('')+'</div></div>'+
+    ms.map(m=>
+    '<section class="month" id="mon-'+m+'"><h2>'+m+'월<small>'+byM[m].length+'일 기록</small></h2>'+
     byM[m].map(e=>{const d=+e.key.slice(8);return '<div class="ent"><div class="d"><b>'+d+'일</b><span>'+wd(y,m,d)+'</span><br><button class="link" data-go="'+esc(e.key)+'">이 날 펼치기</button></div><p>'+esc(e.t)+'</p></div>'}).join('')+
     '</section>').join('');
+  markMonth();
 }
+// highlight the month being read in the jump bar
+function markMonth(){
+  const bar=$('mjump');if(!bar)return;
+  const secs=[...document.querySelectorAll('.month')];
+  const lim=bar.getBoundingClientRect().bottom+30;
+  let cur=secs[0];for(const sc of secs){if(sc.getBoundingClientRect().top<=lim)cur=sc}
+  bar.querySelectorAll('button').forEach(b=>{
+    const on=cur&&('mon-'+b.dataset.mon)===cur.id;
+    if(on&&b.getAttribute('aria-current')!=='true')bar.scrollTo({left:b.offsetLeft-bar.clientWidth/2+b.offsetWidth/2,behavior:'smooth'});
+    b.setAttribute('aria-current',on?'true':'false');
+  });
+}
+let ticking=false;
+window.addEventListener('scroll',()=>{if(view!=='year'||ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;markMonth()})},{passive:true});
+
+/* ---------- calendar: which days are written ---------- */
+function calMin(){return Math.min(...yearsList())}
+function renderCal(){
+  const y=CY,m=CM;
+  $('title').textContent=y+'년 '+m+'월';
+  $('chips').innerHTML=yearsList().map(v=>'<button data-cal="'+v+'-'+p2(m)+'"'+(v===y?' aria-current="true"':'')+'>'+v+'</button>').join('');
+  $('cPrev').disabled=y===calMin()&&m===1;
+  $('cNext').disabled=y>TY||(y===TY&&m>=now.getMonth()+1);
+  const n=new Date(y,m,0).getDate(),first=new Date(y,m-1,1).getDay();
+  let has=0,cells='';const miss=[];
+  for(let i=0;i<first;i++)cells+='<span></span>';
+  for(let d=1;d<=n;d++){
+    const key=k(y,m,d),fut=new Date(y,m-1,d)>now,w=!!entry(y,m,d).trim();
+    if(w)has++;else if(!fut)miss.push(d);
+    const lab=m+'월 '+d+'일 '+wd(y,m,d)+(fut?', 아직 오지 않은 날':w?', 기록함':', 안 씀');
+    cells+='<button class="'+(fut?'fut':w?'has':'miss')+(key===todayKey?' tday':'')+'"'+(fut?' disabled':'')+' data-day="'+key+'" aria-label="'+lab+'">'+d+'</button>';
+  }
+  $('kicker').textContent='달력 · '+has+'일 기록 · '+miss.length+'일 빠짐';
+  const last=miss[miss.length-1];
+  $('years').innerHTML='<div class="cal"><div class="cwd" aria-hidden="true">'+WD.map(w=>'<span>'+w+'</span>').join('')+'</div><div class="cgrid">'+cells+'</div>'+
+    '<div class="legend"><span><i class="has"></i>쓴 날</span><span><i class="miss"></i>빠진 날</span><span>날짜를 누르면 그 날 일기로 가요</span></div>'+
+    (last?'<p class="calgo"><button class="link" data-day="'+k(y,m,last)+'">가장 최근 빠진 날('+m+'월 '+last+'일) 쓰러 가기 ›</button></p>':'')+'</div>';
+}
+function openCal(y,m){location.hash='cal-'+y+'-'+p2(m)}
+function shiftCal(n){const x=new Date(CY,CM-1+n,1);openCal(x.getFullYear(),x.getMonth()+1)}
 function stats(){
   $('count').textContent=countYear(TY)+'일';
   const days=Math.floor((now-new Date(TY,0,1))/864e5)+1;
@@ -322,21 +398,35 @@ $('copy').onclick=async()=>{
 
 /* ---------- navigation ---------- */
 function route(){
-  const h=location.hash.slice(1);const m=/^year-(\d{4})$/.exec(h);
-  if(m){view='year';VY=+m[1]}else view='day';
-  render();window.scrollTo(0,0);
+  const h=location.hash.slice(1);const m=/^year-(\d{4})$/.exec(h),c=/^cal-(\d{4})-(\d{2})$/.exec(h);
+  if(m){view='year';VY=+m[1]}else if(c&&+c[2]>=1&&+c[2]<=12){view='cal';CY=+c[1];CM=+c[2]}else view='day';
+  render();window.scrollTo(0,0);showFocus();
 }
 function openYear(y){location.hash='year-'+y}
-function go(m,d){M=m;D=d;if(view!=='day'){location.hash='diary';return}render();window.scrollTo({top:0,behavior:'smooth'})}
+function go(m,d,y){M=m;D=d;focusY=y||0;if(view!=='day'){location.hash='diary';return}render();if(focusY)showFocus();else window.scrollTo({top:0,behavior:'smooth'})}
+// bring the chosen year's box into view, so a past year is ready to write in
+function showFocus(){
+  if(view!=='day'||!focusY)return;
+  const t=document.querySelector('textarea[data-key="'+k(focusY,M,D)+'"]');focusY=0;
+  if(!t)return;const box=t.closest('.yr');box.scrollIntoView({block:'start'});
+  box.classList.remove('flash');void box.offsetWidth;box.classList.add('flash');
+}
 function shift(n){const x=new Date(TY,M-1,D+n);go(x.getMonth()+1,x.getDate())}
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
 $('tbtn').onclick=()=>go(now.getMonth()+1,now.getDate());
 $('back').onclick=()=>{location.hash='diary'};
+$('calBtn').onclick=()=>openCal(TY,M);
+$('cBack').onclick=()=>{location.hash='diary'};
+$('cPrev').onclick=()=>shiftCal(-1);$('cNext').onclick=()=>shiftCal(1);
+$('cNow').onclick=()=>openCal(TY,now.getMonth()+1);
 $('pick').onchange=e=>{const v=e.target.value;if(!v)return;const [,m,d]=v.split('-').map(Number);go(m,d)};
 $('q').oninput=search;
 document.addEventListener('click',e=>{
   const y=e.target.closest('[data-year]');if(y){openYear(y.dataset.year);return}
-  const g=e.target.closest('[data-go]');if(g){const [,m,d]=g.dataset.go.split('-').map(Number);go(m,d)}
+  const g=e.target.closest('[data-go],[data-day]');if(g){const [y,m,d]=(g.dataset.go||g.dataset.day).split('-').map(Number);go(m,d,y);return}
+  const c=e.target.closest('[data-cal]');if(c){const [y,m]=c.dataset.cal.split('-').map(Number);openCal(y,m);return}
+  const o=e.target.closest('[data-ord]');if(o){localStorage.setItem(OKEY,o.dataset.ord);render();$('years').scrollIntoView();return}
+  const mo=e.target.closest('[data-mon]');if(mo){$('mon-'+mo.dataset.mon).scrollIntoView({behavior:'smooth',block:'start'})}
 });
 // another tab or a day change while the app sat in the background
 window.addEventListener('storage',e=>{if(e.key===KEY){load();if(!document.activeElement.matches('textarea'))render()}});
