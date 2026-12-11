@@ -44,6 +44,7 @@ button:focus-visible,.datein:focus-visible,textarea:focus-visible,input:focus-vi
 .dot.on i{background:var(--ribbon);border-color:var(--ribbon)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
 .nudge{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:var(--warn);border:1px solid var(--ribbon);font-size:15px}
+.nudge.warn{border-width:2px;border-color:#d9822b}
 .nudge button{min-height:36px;padding:0 14px;border-radius:8px;border:0;background:var(--ribbon);color:#1b1f3a;font-weight:700}
 main .wrap{display:grid;gap:18px}
 .yr{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;background:var(--paper);border:1px solid var(--edge);border-radius:14px;padding:18px 20px 14px;box-shadow:0 1px 0 var(--edge),0 10px 24px -18px rgba(20,24,70,.35)}
@@ -145,6 +146,7 @@ h2{font:700 22px/1.2 "Gowun Batang",serif;margin:0 0 12px}
 </header>
 
 <main class="band"><div class="wrap">
+  <div class="nudge warn" id="tabWarn" hidden role="note"><span><b>지금은 Safari 탭에서 열려 있어요.</b> 여기서 쓴 일기는 홈 화면 앱과 따로 저장돼서 앱에서는 안 보이고, 7일 넘게 안 열면 Safari가 지울 수도 있어요. 홈 화면의 다이어리 아이콘으로 열어서 써 주세요.</span></div>
   <div class="nudge" id="nudge" hidden><span id="nudgeText"></span><button id="nudgeBtn">지금 백업</button></div>
   <div class="wrap" id="years" style="display:grid;gap:18px;width:100%"></div>
 </div></main>
@@ -210,17 +212,33 @@ function backupInfo(){
   if(!standalone)s+=' 홈 화면에 추가해서 쓰면 사파리가 데이터를 지우지 않아요.';
   s+=' 마지막 백업: '+(lb?new Date(lb).toLocaleDateString('ko-KR')+' ('+daysAgo(lb)+')':'아직 없음')+'.';
   $('store').textContent=s;
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  $('tabWarn').hidden=standalone||!ios;
   const stale=n>0&&(!lb||Date.now()-lb>7*864e5);
   $('nudge').hidden=!stale;
   if(stale)$('nudgeText').textContent=lb?'마지막 백업이 '+daysAgo(lb)+'이에요. 파일 앱(iCloud Drive)에 백업해 두세요.':'아직 백업이 없어요. 파일 앱(iCloud Drive)에 백업해 두세요.';
 }
 function daysAgo(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?'오늘':d+'일 전'}
 
-function schedule(key,text){
-  put(key,text);
-  status(key,persist()?'저장됨':'저장 실패 — 기기 저장 공간을 확인해 주세요');
-  stats();
+// Saves one day only: re-read what is stored and change just that day,
+// so a window opened long ago can never wipe days written elsewhere.
+function saveDay(key,text){
+  const [y,m,d]=key.split('-'),mk=y+'-'+m;
+  let cur;try{cur=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){cur=null}
+  if(!cur){put(key,text);status(key,'저장 실패 — 저장된 데이터를 읽을 수 없어요. 백업을 만들어 주세요');return false}
+  const old=cur[mk]&&cur[mk][d];
+  if(old&&old.t===text){months=cur;return true}
+  const u=Date.now();(cur[mk]=cur[mk]||{})[d]={t:text,u};
+  try{localStorage.setItem(KEY,JSON.stringify(cur))}catch(e){put(key,text);status(key,'저장 실패 — 기기 저장 공간을 확인해 주세요');return false}
+  months=cur;status(key,savedAt(u));stats();return true;
 }
+// catch anything still on screen that differs from storage (closing the app, leaving a box)
+function saveAll(){document.querySelectorAll('textarea[data-key]').forEach(t=>{const [y,m,d]=t.dataset.key.split('-').map(Number);if(t.value!==entry(y,m,d))saveDay(t.dataset.key,t.value)})}
+function savedAt(u){
+  const t=new Date(u),hm=t.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+  return '저장됨 · '+(t.toDateString()===new Date().toDateString()?hm:(t.getMonth()+1)+'월 '+t.getDate()+'일 '+hm);
+}
+function savedU(y,m,d){const mo=months[y+'-'+p2(m)];const e=mo&&mo[p2(d)];return e&&e.t&&e.t.trim()&&e.u?e.u:0}
 function status(key,t){const el=document.querySelector('[data-st="'+key+'"]');if(el)el.textContent=t}
 
 /* ---------- data helpers ---------- */
@@ -261,9 +279,13 @@ function renderDay(){
     if(!ok)body='<p class="none">'+y+'년에는 2월 29일이 없어요.</p>';
     else if(future)body='<p class="none">아직 오지 않은 날이에요. 그날이 오면 여기에 적어 주세요.</p>';
     else body='<textarea data-key="'+key+'" aria-label="'+y+'년 '+M+'월 '+D+'일 일기" placeholder="'+(i===0?'오늘 하루는 어땠나요?':'이 날의 기억을 적어 보세요')+'">'+esc(entry(y,M,D))+'</textarea>';
-    return '<article class="yr'+(i===0?' cur':'')+'"><div class="yl"><b>'+y+'</b><span>'+REL[i]+(ok?' · '+wd(y,M,D):'')+'</span><button class="link" data-year="'+y+'">'+y+'년 모아보기</button><span class="st" data-st="'+key+'"></span></div>'+body+'</article>';
+    return '<article class="yr'+(i===0?' cur':'')+'"><div class="yl"><b>'+y+'</b><span>'+REL[i]+(ok?' · '+wd(y,M,D):'')+'</span><button class="link" data-year="'+y+'">'+y+'년 모아보기</button><span class="st" data-st="'+key+'">'+(ok&&savedU(y,M,D)?savedAt(savedU(y,M,D)):'')+'</span></div>'+body+'</article>';
   }).join('');
-  box.querySelectorAll('textarea').forEach(t=>{grow(t);t.addEventListener('input',()=>{grow(t);schedule(t.dataset.key,t.value)})});
+  box.querySelectorAll('textarea').forEach(t=>{grow(t);
+    const sv=()=>saveDay(t.dataset.key,t.value);
+    t.addEventListener('input',()=>{grow(t);sv()});
+    ['compositionend','change','blur'].forEach(ev=>t.addEventListener(ev,sv));
+  });
 }
 function renderYear(){
   const y=VY;
@@ -378,7 +400,7 @@ $('imp').onchange=async e=>{
   let data;try{data=JSON.parse(await f.text())}catch(err){msg('백업 파일을 읽을 수 없어요.');return}
   const list=Array.isArray(data&&data.entries)?data.entries:null;
   if(!list){msg('5년 다이어리 백업 파일이 아니에요.');return}
-  let added=0,kept=0;
+  load();let added=0,kept=0;
   for(const it of list){
     if(!it||typeof it.text!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(it.date)||!it.text.trim())continue;
     const [y,m,d]=it.date.split('-').map(Number);if(!valid(y,m,d))continue;
@@ -430,7 +452,13 @@ document.addEventListener('click',e=>{
 });
 // another tab or a day change while the app sat in the background
 window.addEventListener('storage',e=>{if(e.key===KEY){load();if(!document.activeElement.matches('textarea'))render()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){const t=new Date();if(t.toDateString()!==now.toDateString())location.reload()}});
+window.addEventListener('pagehide',saveAll);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){saveAll();return}
+  // back from the background: show what is stored now, unless someone is mid-sentence
+  if(new Date().toDateString()!==now.toDateString()){location.reload();return}
+  if(!document.activeElement.matches('textarea')){load();render()}
+});
 window.addEventListener('hashchange',route);
 
 load();
